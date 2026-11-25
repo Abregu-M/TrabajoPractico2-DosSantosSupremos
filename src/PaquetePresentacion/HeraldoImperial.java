@@ -18,34 +18,37 @@ public class HeraldoImperial implements Observador {
 		System.out.println(mensaje);
 	}
 
+	private void anunciarEvento(String tipo, String mensaje) {
+		int espacios = (14 - tipo.length()) / 2;
+		String etiqueta = " ".repeat(espacios) + tipo;
+		anunciar(String.format("  [%-14s] %s", etiqueta, mensaje));
+	}
+
 	public void mostrarEstado(Combatiente c) {
 		anunciar(String.format("  %-15s Vida %3d/%-3d  Energia %2d/%-2d", c.getNombre(), c.getVidaActual(),
 				c.getVidaMaxima(), c.getEnergiaActual(), c.getEnergiaMaxima()));
 	}
 
 	public void mostrarInscripciones(List<Pareja> parejas) {
-	    anunciar("===============================================================");
-	    anunciar("                  EL TORNEO DE LOS INMORTALES");
-	    anunciar("              La eleccion de los Dos Santos Supremos");
-	    anunciar("===============================================================");
-	    anunciar("\nPAREJAS INSCRIPTAS: " + parejas.size());
+		anunciar("===============================================================");
+		anunciar("                  EL TORNEO DE LOS INMORTALES");
+		anunciar("              La eleccion de los Dos Santos Supremos");
+		anunciar("===============================================================");
+		anunciar("\nPAREJAS INSCRIPTAS: " + parejas.size());
 
-	    for (int i = 0; i < parejas.size(); i++) {
-	        Pareja pareja = parejas.get(i);
+		for (int i = 0; i < parejas.size(); i++) {
+			Pareja pareja = parejas.get(i);
 
-	        anunciar(String.format("\n  %d. %s", i + 1, pareja.getNombre()));
+			anunciar(String.format("\n  %d. %s", i + 1, pareja.getNombre()));
 
-	        for (Combatiente combatiente : pareja.getIntegrantes()) {
-	            String equipamientos = combatiente.getEquipamientos().isEmpty()
-	                    ? "Sin equipamiento"
-	                    : combatiente.getEquipamientos().stream()
-	                            .map(Equipamiento::getNombre)
-	                            .collect(java.util.stream.Collectors.joining(", "));
+			for (Combatiente combatiente : pareja.getIntegrantes()) {
+				String equipamientos = combatiente.getEquipamientos().isEmpty() ? "Sin equipamiento"
+						: combatiente.getEquipamientos().stream().map(Equipamiento::getNombre)
+								.collect(java.util.stream.Collectors.joining(", "));
 
-	            anunciar(String.format("     %-15s | %s",
-	                    combatiente.getNombre(), equipamientos));
-	        }
-	    }
+				anunciar(String.format("     %-15s | %s", combatiente.getNombre(), equipamientos));
+			}
+		}
 	}
 
 	@Override
@@ -62,17 +65,47 @@ public class HeraldoImperial implements Observador {
 			anunciar("---------------------------------------------------------------");
 			break;
 		case INICIO_ASALTO:
-			anunciar("\n  [ " + e.obtenerDatos() + " ]");
-			anunciar(String.format("    %-18s    %-18s | %-30s | %-10s | %-7s | %-5s", "ATACANTE", "OBJETIVO", "ACCION",
-					"VIDA", "ENERGIA", "USOS"));
+			anunciar("\n===============================================================");
+			anunciar(String.format("                         ASALTO %s", e.obtenerDatos()));
+			anunciar("===============================================================");
+			break;
+
+		case ESTADO_COMBATIENTE:
+			anunciar("\n  ESTADO DE LOS COMBATIENTES");
+			anunciar("---------------------------------------------------------------");
+
+			for (FichaCombatiente ficha : e.getFichasCombatientes()) {
+
+			    anunciar(String.format("\n  %s (ID: %d)",
+			            ficha.getNombre(), ficha.getId()));
+
+			    anunciar(String.format(
+			            "  Vida: %d/%d | Energía: %d/%d",
+			            ficha.getVidaActual(), ficha.getVidaMaxima(),
+			            ficha.getEnergiaActual(), ficha.getEnergiaMaxima()));
+
+			    if (ficha.getVidaActual() <= 0) {
+			        anunciar("  [FUERA DE COMBATE]");
+			    } else {
+			        anunciar("  Técnicas:");
+
+			        for (FichaTecnica tecnica : ficha.getTecnicas()) {
+			            anunciar(String.format(
+			                    "    - %-30s | Usos restantes: %d",
+			                    tecnica.getNombre(), tecnica.getUsosRestantes()));
+			        }
+			    }
+			}
+
+			anunciar("---------------------------------------------------------------");
 			break;
 		case ACCION_REALIZADA:
-			anunciar(String.format("    %-18s -> %-18s | %-30s | %3d -> %-3d | %7d | %2s", e.getAtacante(),
-					e.getObjetivo(), e.getAccion(), e.getVidaAntes(), e.getVidaDespues(), e.getEnergiaRestante(),
-					e.getUsosRestantes() == -1 ? "-" : String.valueOf(e.getUsosRestantes())));
+			anunciar(String.format("  %s usa %s contra %s.", e.getAtacante(), e.getAccion(), e.getObjetivo()));
+			anunciar(String.format("    Daño: %d (%d -> %d)\n", e.getVidaAntes() - e.getVidaDespues(), e.getVidaAntes(),
+					e.getVidaDespues()));
 			break;
 		case ELIMINACION:
-			anunciar("     ** " + e.obtenerDatos());
+			anunciarEvento("ELIMINADA", e.obtenerDatos());
 			break;
 		case RESULTADO_COMBATE:
 			resultados.put(e.getIdPrimera(), e);
@@ -87,17 +120,14 @@ public class HeraldoImperial implements Observador {
 			anunciar("===============================================================");
 			break;
 		case DETERMINACION_ACTIVADA:
-		    anunciar(String.format(
-		        "     ¡%s reúne sus últimas fuerzas por su compañero caído!",
-		        e.obtenerDatos()));
-		    anunciar("     ** Su daño de ataque básico aumenta.");
-		    break;
+			anunciarEvento("DETERMINACIÓN", e.obtenerDatos() + ": aumenta su daño básico.");
+			break;
 		case VENENO_APLICADO:
-		    anunciar(String.format("     ** %s ha sido envenenado.",e.obtenerDatos()));
+		    anunciarEvento("VENENO", e.obtenerDatos() + " sufre envenenamiento.");
 		    break;
 		case DANIO_POR_VENENO:
-		    anunciar("     ** " + e.obtenerDatos());
-		    break;
+			anunciarEvento("VENENO", e.obtenerDatos());
+			break;
 		default:
 			break;
 		}

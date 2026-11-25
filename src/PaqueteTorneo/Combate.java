@@ -102,7 +102,9 @@ public class Combate {
 				for (Combatiente c : todos()) {
 					c.recuperarEnergia(RECUPERACION_ENERGIA);
 				}
-				anunciar(TipoAcontecimiento.INICIO_ASALTO, "Asalto " + asalto);
+				anunciar(TipoAcontecimiento.INICIO_ASALTO, "" + asalto);
+				notificar(new Acontecimiento(ronda, asalto, crearFichasCombatientes()));
+				
 				jugarTurno(empieza, otra);
 				if (otra.ambosCaidos()) {
 					break;
@@ -252,5 +254,32 @@ public class Combate {
 	        anunciar(TipoAcontecimiento.DETERMINACION_ACTIVADA,
 	                companero.getNombre());
 	    }
+	}
+	
+	private List<FichaCombatiente> crearFichasCombatientes() {
+	    List<FichaCombatiente> fichas = new ArrayList<>();
+
+	    for (Combatiente c : todos()) {
+	        List<FichaTecnica> tecnicas = new ArrayList<>();
+
+	        for (Tecnica t : c.getTecnicas()) {
+	            tecnicas.add(new FichaTecnica(
+	                t.getNombreVisible(),
+	                c.getUsosRestantes(t)
+	            ));
+	        }
+
+	        fichas.add(new FichaCombatiente(
+	            c.getId(),
+	            c.getNombre(),
+	            c.getVidaActual(),
+	            c.getVidaMaxima(),
+	            c.getEnergiaActual(),
+	            c.getEnergiaMaxima(),
+	            tecnicas
+	        ));
+	    }
+
+	    return fichas;
 	}
 }

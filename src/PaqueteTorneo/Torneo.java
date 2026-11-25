@@ -9,6 +9,7 @@ import PaqueteAcontecimientos.*;
 import PaqueteCombatiente.Combatiente;
 
 public class Torneo {
+	private final static int LIMITE_ASALTOS = 20;
 	private final List<Pareja> parejas = new ArrayList<>();
 	private final Set<Integer> idsParejas = new HashSet<>();
 	private final Set<Integer> idsCombatientes = new HashSet<>();
@@ -19,7 +20,7 @@ public class Torneo {
 	private Pareja campeona;
 
 	public Torneo() {
-		this(20);
+		this(LIMITE_ASALTOS);
 	}
 
 	public Torneo(int limiteAsaltos) {
