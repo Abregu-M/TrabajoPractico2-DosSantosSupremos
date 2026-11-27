@@ -19,8 +19,8 @@ public class Combate {
 	private boolean ejecutado;
 	private int asalto;
 	private static final int BONUS_DETERMINACION = 8;
-	private static final double UMBRAL_CURACION = 0.40;
-	
+	private static final double UMBRAL_CURACION = 0.60;
+
 	public Combate(Pareja primera, Pareja segunda, int ronda, int limiteAsaltos) {
 		if (primera == null || segunda == null || primera.getId() == segunda.getId() || ronda < 1
 				|| limiteAsaltos < 1) {
@@ -95,7 +95,8 @@ public class Combate {
 		primerPareja.iniciarCombate();
 		segundaPareja.iniciarCombate();
 		try {
-			anunciar(TipoAcontecimiento.INICIO_COMBATE, primerPareja.getNombre() + "  VS  " + segundaPareja.getNombre());
+			anunciar(TipoAcontecimiento.INICIO_COMBATE,
+					primerPareja.getNombre() + "  VS  " + segundaPareja.getNombre());
 			Pareja empieza = primerPareja.getId() < segundaPareja.getId() ? primerPareja : segundaPareja;
 			Pareja otra = empieza == primerPareja ? segundaPareja : primerPareja;
 			for (asalto = 1; asalto <= limiteAsaltos; asalto++) {
@@ -104,7 +105,7 @@ public class Combate {
 				}
 				anunciar(TipoAcontecimiento.INICIO_ASALTO, "" + asalto);
 				notificar(new Acontecimiento(ronda, asalto, crearFichasCombatientes()));
-				
+
 				jugarTurno(empieza, otra);
 				if (otra.ambosCaidos()) {
 					break;
@@ -128,9 +129,10 @@ public class Combate {
 			}
 			notificar(new Acontecimiento(TipoAcontecimiento.RESULTADO_COMBATE, ronda, asalto,
 					"Ganan " + ganadora.getNombre() + ". " + motivo + ".\n" + primerPareja.getNombre() + ": "
-							+ primerPareja.vidaTotal() + " de vida | " + segundaPareja.getNombre() + ": " + segundaPareja.vidaTotal()
-							+ " de vida",
-					primerPareja.getId(), segundaPareja.getId(), ganadora.getId(), primerPareja.vidaTotal(), segundaPareja.vidaTotal()));
+							+ primerPareja.vidaTotal() + " de vida | " + segundaPareja.getNombre() + ": "
+							+ segundaPareja.vidaTotal() + " de vida",
+					primerPareja.getId(), segundaPareja.getId(), ganadora.getId(), primerPareja.vidaTotal(),
+					segundaPareja.vidaTotal()));
 			return ganadora;
 		} finally {
 			primerPareja.finalizarCombate();
@@ -150,26 +152,22 @@ public class Combate {
 				return;
 			}
 			if (c.estaEnPie()) {
-			    int vidaAntes = c.getVidaActual();
+				String resultadoVeneno = c.iniciarTurno();
 
-			    c.iniciarTurno();
+				if (resultadoVeneno != null) {
+				    anunciar(TipoAcontecimiento.DANIO_POR_VENENO, resultadoVeneno);
+				}
 
-			    int vidaDespues = c.getVidaActual();
+				if (c.isVenenoFinalizado()) {
+				    anunciar(TipoAcontecimiento.VENENO_FINALIZADO,
+				            c.getNombre() + " se ha recuperado del veneno.");
+				}
 
-			    if (vidaDespues < vidaAntes) {
-			        anunciar(TipoAcontecimiento.DANIO_POR_VENENO,
-			                String.format("%s recibe %d de daño por veneno (%d -> %d).",
-			                        c.getNombre(),
-			                        vidaAntes - vidaDespues,
-			                        vidaAntes,
-			                        vidaDespues));
-			    }
-
-			    if (c.estaEnPie()) {
-			        seleccionarAccion(c, propia, rival);
-			    } else {
-			        procesarEliminacion(c, propia);
-			    }
+				if (c.estaEnPie()) {
+					seleccionarAccion(c, propia, rival);
+				} else {
+					procesarEliminacion(c, propia);
+				}
 			}
 		}
 	}
@@ -178,7 +176,8 @@ public class Combate {
 		Tecnica elegida = null;
 		// Primera recuperacion util en el orden de la escuela.
 		for (Tecnica t : c.getTecnicas()) {
-			if (t.esRecuperacion() && c.getVidaActual() < c.getVidaMaxima() * UMBRAL_CURACION && propia.puedeUsarTecnica(c, t)) {
+			if (t.esRecuperacion() && c.getVidaActual() < c.getVidaMaxima() * UMBRAL_CURACION
+					&& propia.puedeUsarTecnica(c, t)) {
 				elegida = t;
 				break;
 			}
@@ -207,14 +206,13 @@ public class Combate {
 			c.atacar(objetivo);
 			accion = "Ataque basico";
 		} else {
-		    propia.usarTecnica(c, elegida, objetivo);
-		    accion = elegida.getNombreVisible();
+			propia.usarTecnica(c, elegida, objetivo);
+			accion = elegida.getNombreVisible();
 		}
-		anunciarAccion(c, objetivo, accion, vidaAntes,
-		        elegida == null ? -1 : c.getUsosRestantes(elegida));
+		anunciarAccion(c, objetivo, accion, vidaAntes, elegida == null ? -1 : c.getUsosRestantes(elegida));
 
 		if (elegida instanceof AguijonDeLaSerpienteInmortal) {
-		    anunciar(TipoAcontecimiento.VENENO_APLICADO, objetivo.getNombre());
+			anunciar(TipoAcontecimiento.VENENO_APLICADO, objetivo.getNombre());
 		}
 		if (!objetivo.estaEnPie()) {
 			procesarEliminacion(objetivo, rival);
@@ -231,55 +229,43 @@ public class Combate {
 		}
 		return elegido;
 	}
-	
+
 	private Combatiente obtenerCompanero(Combatiente eliminado, Pareja propia) {
-	    for (Combatiente c : propia.getIntegrantes()) {
-	        if (!c.equals(eliminado)) {
-	            return c;
-	        }
-	    }
-	    return null;
+		for (Combatiente c : propia.getIntegrantes()) {
+			if (!c.equals(eliminado)) {
+				return c;
+			}
+		}
+		return null;
 	}
-	
+
 	private void procesarEliminacion(Combatiente eliminado, Pareja pareja) {
 
-	    anunciar(TipoAcontecimiento.ELIMINACION,
-	            eliminado.getNombre() + " queda fuera de combate.");
+		anunciar(TipoAcontecimiento.ELIMINACION, eliminado.getNombre() + " queda fuera de combate.");
 
-	    Combatiente companero = obtenerCompanero(eliminado, pareja);
+		Combatiente companero = obtenerCompanero(eliminado, pareja);
 
-	    if (companero != null && companero.estaEnPie()) {
-	        companero.agregarEfecto(new Determinacion(BONUS_DETERMINACION));
+		if (companero != null && companero.estaEnPie()) {
+			companero.agregarEfecto(new Determinacion(BONUS_DETERMINACION));
 
-	        anunciar(TipoAcontecimiento.DETERMINACION_ACTIVADA,
-	                companero.getNombre());
-	    }
+			anunciar(TipoAcontecimiento.DETERMINACION_ACTIVADA, companero.getNombre());
+		}
 	}
-	
+
 	private List<FichaCombatiente> crearFichasCombatientes() {
-	    List<FichaCombatiente> fichas = new ArrayList<>();
+		List<FichaCombatiente> fichas = new ArrayList<>();
 
-	    for (Combatiente c : todos()) {
-	        List<FichaTecnica> tecnicas = new ArrayList<>();
+		for (Combatiente c : todos()) {
+			List<FichaTecnica> tecnicas = new ArrayList<>();
 
-	        for (Tecnica t : c.getTecnicas()) {
-	            tecnicas.add(new FichaTecnica(
-	                t.getNombreVisible(),
-	                c.getUsosRestantes(t)
-	            ));
-	        }
+			for (Tecnica t : c.getTecnicas()) {
+				tecnicas.add(new FichaTecnica(t.getNombreVisible(), c.getUsosRestantes(t)));
+			}
 
-	        fichas.add(new FichaCombatiente(
-	            c.getId(),
-	            c.getNombre(),
-	            c.getVidaActual(),
-	            c.getVidaMaxima(),
-	            c.getEnergiaActual(),
-	            c.getEnergiaMaxima(),
-	            tecnicas
-	        ));
-	    }
+			fichas.add(new FichaCombatiente(c.getId(), c.getNombre(), c.getVidaActual(), c.getVidaMaxima(),
+					c.getEnergiaActual(), c.getEnergiaMaxima(), tecnicas));
+		}
 
-	    return fichas;
+		return fichas;
 	}
 }

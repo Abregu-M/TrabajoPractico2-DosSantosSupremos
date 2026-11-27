@@ -19,6 +19,7 @@ public abstract class Combatiente {
 	private int energiaMaxima;
 	private int energiaActual;
 	private boolean enCombate = false;
+	private boolean venenoFinalizado;
 	private final Map<Tecnica, Integer> usosPorTecnica = new LinkedHashMap<>();
 	private int defensaTecnica;
 	private static final int DANIO_ATAQUE_BASICO = 20;
@@ -26,7 +27,7 @@ public abstract class Combatiente {
 	private final List<Equipamiento> equipamientos;
 	private final List<Efecto> efectos = new ArrayList<>();
 
-	// El ID lo recibira del CreadorCombatientes, como indica el UML.
+	// El ID lo recibira del CreadorCombatientes, como indica el UML
 	protected Combatiente(int id, String nombre, int vidaMax, int energiaMax) {
 		if (id <= 0 || vidaMax <= 0 || energiaMax <= 0) {
 			throw new IllegalArgumentException("ID, vida y energia deben ser positivos.");
@@ -35,7 +36,7 @@ public abstract class Combatiente {
 			throw new IllegalArgumentException("El nombre no puede estar vacio.");
 		}
 		this.id = id;
-		this.nombre = nombre;
+		this.nombre = nombre.trim().toUpperCase();
 		this.vidaMaxima = vidaMax;
 		this.vidaActual = vidaMax;
 		this.energiaMaxima = energiaMax;
@@ -77,6 +78,10 @@ public abstract class Combatiente {
 
 	public int getEnergiaMax() {
 		return getEnergiaMaxima();
+	}
+	
+	public boolean isVenenoFinalizado() {
+	    return venenoFinalizado;
 	}
 
 	public void setVidaActual(int vidaActual) {
@@ -138,12 +143,21 @@ public abstract class Combatiente {
 	}
 
 	public void iniciarCombate() {
+
 		if (enCombate) {
-			throw new IllegalStateException("Ya esta en combate.");
+			throw new IllegalStateException("Ya está en combate.");
 		}
+
 		vidaActual = getVidaMax();
 		energiaActual = getEnergiaMax();
 		defensaTecnica = 0;
+
+		// Los efectos temporales se eliminan al iniciar un nuevo combate para evitar
+		// que persistan entre rondas del torneo.
+		// Durante los asaltos de un mismo combate, los efectos mantienen su duración
+		// normalmente.
+		efectos.clear();
+
 		enCombate = true;
 	}
 
@@ -204,19 +218,19 @@ public abstract class Combatiente {
 	}
 
 	public void atacar(Combatiente objetivo) {
-	    validarActor();
+		validarActor();
 
-	    if (objetivo == null || objetivo == this || !objetivo.enCombate || !objetivo.estaEnPie()) {
-	        throw new IllegalArgumentException("Objetivo invalido.");
-	    }
+		if (objetivo == null || objetivo == this || !objetivo.enCombate || !objetivo.estaEnPie()) {
+			throw new IllegalArgumentException("Objetivo invalido.");
+		}
 
-	    int danio = DANIO_ATAQUE_BASICO;
+		int danio = DANIO_ATAQUE_BASICO;
 
-	    for (Efecto efecto : efectos) {
-	        danio = efecto.modificarDanioProvocado(danio);
-	    }
+		for (Efecto efecto : efectos) {
+			danio = efecto.modificarDanioProvocado(danio);
+		}
 
-	    objetivo.recibirDanio(modificarDanioProvocado(danio));
+		objetivo.recibirDanio(modificarDanioProvocado(danio));
 	}
 
 	public void usarTecnica(Tecnica tecnica, Combatiente objetivo) {
@@ -269,36 +283,52 @@ public abstract class Combatiente {
 
 	@Override
 	public final boolean equals(Object otro) {
-	    if (this == otro) {
-	        return true;
-	    }
+		if (this == otro) {
+			return true;
+		}
 
-	    if (otro == null) {
-	        return false;
-	    }
+		if (otro == null) {
+			return false;
+		}
 
-	    try {
-	        Combatiente combatiente = (Combatiente) otro;
-	        return this.id == combatiente.id;
-	    } catch (ClassCastException e) {
-	        return false;
-	    }
+		try {
+			Combatiente combatiente = (Combatiente) otro;
+			return this.id == combatiente.id;
+		} catch (ClassCastException e) {
+			return false;
+		}
 	}
-	
-	
+
 	public void agregarEfecto(Efecto efecto) {
-	    if (efecto == null) {
-	        throw new IllegalArgumentException("El efecto no puede ser nulo.");
-	    }
+		if (efecto == null) {
+			throw new IllegalArgumentException("El efecto no puede ser nulo.");
+		}
 
-	    efectos.add(efecto);
+		efectos.add(efecto);
 	}
-	
-	public void iniciarTurno() {
-	    for (Efecto efecto : new ArrayList<>(efectos)) {
-	        efecto.aplicarAlInicioDelTurno(this);
-	    }
 
-	    efectos.removeIf(Efecto::haFinalizado);
+	public String iniciarTurno() {
+		
+		String resultado = null;
+
+		List<Efecto> copia = new ArrayList<>(efectos);
+
+		for (Efecto efecto : copia) {
+
+			int vidaAnterior = vidaActual;
+
+			efecto.aplicarAlInicioDelTurno(this);
+
+			if (efecto.obtenerDescripcion() != null) {
+				resultado = String.format("%s %s (%d -> %d).", nombre, efecto.obtenerDescripcion(), vidaAnterior,
+						vidaActual);
+			}
+
+			if (efecto.haFinalizado()) {
+			    efectos.remove(efecto);
+			}
+		}
+
+		return resultado;
 	}
 }
