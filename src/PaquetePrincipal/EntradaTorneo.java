@@ -25,12 +25,11 @@ public class EntradaTorneo {
 
 	public Torneo cargarTorneo() {
 
-		heraldo.anunciar("===============================================================");
-		heraldo.anunciar("                INSCRIPCION AL TORNEO DE LOS INMORTALES");
-		heraldo.anunciar("===============================================================");
-		heraldo.anunciar("\nMODALIDAD DE INSCRIPCION");
-		heraldo.anunciar("1. Carga manual de todas las parejas");
-		heraldo.anunciar("2. Crear primera pareja manualmente y completar el resto");
+		heraldo.anunciar("=================== INSCRIPCIÓN DEL TORNEO ===================");
+		
+		heraldo.anunciar("\nModalidad de inscripción:");
+		heraldo.anunciar("  1. Carga manual de todas las parejas");
+		heraldo.anunciar("  2. Crear primera pareja manualmente y completar el resto");
 
 		int modalidad = leerOpcion(2);
 
@@ -57,20 +56,20 @@ public class EntradaTorneo {
 		heraldo.anunciar("\n" + titulo);
 		String nombre;
 		do {
-			heraldo.anunciar("Nombre del combatiente:");
+			heraldo.anunciar("\nNombre del combatiente:");
 			nombre = leerLinea().trim();
 			if (nombre.isEmpty()) {
 				heraldo.anunciar("El nombre no puede estar vacio.");
 			}
 		} while (nombre.isEmpty());
 
-		heraldo.anunciar("Tipo de combatiente:");
+		heraldo.anunciar("\nTipo de combatiente:");
 		for (int i = 0; i < tipos.length; i++) {
 			heraldo.anunciar((i + 1) + ". " + tipos[i]);
 		}
 		int tipo = leerOpcion(tipos.length);
 
-		heraldo.anunciar("Escuela que lo prepara:");
+		heraldo.anunciar("\nEscuela que lo prepara:");
 		for (int i = 0; i < escuelas.length; i++) {
 			heraldo.anunciar((i + 1) + ". " + escuelas[i].getNombre());
 		}
@@ -81,7 +80,7 @@ public class EntradaTorneo {
 	private int leerOpcion(int maximo) {
 		int opcion;
 		do {
-			opcion = leerEntero("Elija una opcion:");
+			opcion = leerEntero("\nSeleccione una opción:");
 			if (opcion < 1 || opcion > maximo) {
 				heraldo.anunciar("Ingrese una opcion entre 1 y " + maximo + ".");
 			}
@@ -111,7 +110,7 @@ public class EntradaTorneo {
 
 	private void cargarParejasManualmente(Torneo torneo, int cantidad) {
 		for (int i = 1; i <= cantidad; i++) {
-			heraldo.anunciar("\n---------------- PAREJA " + i + " ----------------");
+			heraldo.anunciar("\n-------------------------- PAREJA " + i + " --------------------------");
 
 			Combatiente primero = cargarCombatiente("PRIMER INTEGRANTE");
 			Combatiente segundo = cargarCombatiente("SEGUNDO INTEGRANTE");

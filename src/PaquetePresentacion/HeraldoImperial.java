@@ -31,10 +31,8 @@ public class HeraldoImperial implements Observador {
 	}
 
 	public void mostrarInscripciones(List<Pareja> parejas) {
-		anunciar("===============================================================");
-		anunciar("                  EL TORNEO DE LOS INMORTALES");
-		anunciar("              La eleccion de los Dos Santos Supremos");
-		anunciar("===============================================================");
+		anunciar("\n================= EL TORNEO DE LOS INMORTALES ==================");
+		anunciar("============ La eleccion de los Dos Santos Supremos ============");
 		anunciar("\nPAREJAS INSCRIPTAS: " + parejas.size());
 
 		for (int i = 0; i < parejas.size(); i++) {
@@ -58,21 +56,16 @@ public class HeraldoImperial implements Observador {
 		case INICIO_COMBATE:
 			if (e.getRonda() != ultimaRonda) {
 				ultimaRonda = e.getRonda();
-				anunciar("\n===============================================================");
-				anunciar("                         RONDA " + ultimaRonda);
-				anunciar("===============================================================");
+				anunciar("\n=========================== RONDA " + ultimaRonda + " ==========================");
 			}
 			anunciar("\n  " + e.obtenerDatos());
-			anunciar("---------------------------------------------------------------");
 			break;
 		case INICIO_ASALTO:
-			anunciar("\n===============================================================");
-			anunciar(String.format("                         ASALTO %s", e.obtenerDatos()));
-			anunciar("===============================================================");
+			anunciar(String.format("\n-------------------------- ASALTO %s", e.obtenerDatos()) + " ---------------------------");
 			break;
 
 		case ESTADO_COMBATIENTE:
-			anunciar("\n  ESTADO DE LOS COMBATIENTES");
+			anunciar("  ESTADO DE LOS COMBATIENTES");
 			anunciar("---------------------------------------------------------------");
 
 			for (FichaCombatiente ficha : e.getFichasCombatientes()) {
@@ -126,8 +119,8 @@ public class HeraldoImperial implements Observador {
 			break;
 		case PROCLAMACION:
 			anunciar("\n===============================================================");
-			anunciar("                      DOS SANTOS SUPREMOS");
-			anunciar("  " + e.obtenerDatos());
+			anunciar("    EL TORNEO DE LOS INMORTALES YA TIENE A SUS DOS GANADORES");
+			anunciar("       " + e.obtenerDatos());
 			anunciar("===============================================================");
 			break;
 		case DETERMINACION_ACTIVADA:
