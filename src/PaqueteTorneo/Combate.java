@@ -8,6 +8,7 @@ import PaqueteCombatiente.Combatiente;
 import PaqueteTecnica.Tecnica;
 import PaqueteEfectos.Determinacion;
 import PaqueteTecnica.AguijonDeLaSerpienteInmortal;
+import PaqueteEfectos.Efecto;
 
 public class Combate {
 	public static final int RECUPERACION_ENERGIA = 5;
@@ -155,12 +156,11 @@ public class Combate {
 				String resultadoVeneno = c.iniciarTurno();
 
 				if (resultadoVeneno != null) {
-				    anunciar(TipoAcontecimiento.DANIO_POR_VENENO, resultadoVeneno);
+					anunciar(TipoAcontecimiento.DANIO_POR_VENENO, resultadoVeneno);
 				}
 
 				if (c.isVenenoFinalizado()) {
-				    anunciar(TipoAcontecimiento.VENENO_FINALIZADO,
-				            c.getNombre() + " se ha recuperado del veneno.");
+					anunciar(TipoAcontecimiento.VENENO_FINALIZADO, c.getNombre() + " se ha recuperado del veneno.");
 				}
 
 				if (c.estaEnPie()) {
@@ -207,7 +207,7 @@ public class Combate {
 			accion = "Ataque basico";
 		} else {
 			propia.usarTecnica(c, elegida, objetivo);
-			accion = elegida.getNombreVisible();
+			accion = elegida.getNombre();
 		}
 		anunciarAccion(c, objetivo, accion, vidaAntes, elegida == null ? -1 : c.getUsosRestantes(elegida));
 
@@ -253,19 +253,26 @@ public class Combate {
 	}
 
 	private List<FichaCombatiente> crearFichasCombatientes() {
-		List<FichaCombatiente> fichas = new ArrayList<>();
+	    List<FichaCombatiente> fichas = new ArrayList<>();
 
-		for (Combatiente c : todos()) {
-			List<FichaTecnica> tecnicas = new ArrayList<>();
+	    for (Combatiente c : todos()) {
+	        List<FichaTecnica> tecnicas = new ArrayList<>();
+	        List<String> estados = new ArrayList<>();
 
-			for (Tecnica t : c.getTecnicas()) {
-				tecnicas.add(new FichaTecnica(t.getNombreVisible(), c.getUsosRestantes(t)));
-			}
+	        for (Tecnica t : c.getTecnicas()) {
+	            tecnicas.add(new FichaTecnica(t.getNombre(), c.getUsosRestantes(t)));
+	        }
 
-			fichas.add(new FichaCombatiente(c.getId(), c.getNombre(), c.getVidaActual(), c.getVidaMaxima(),
-					c.getEnergiaActual(), c.getEnergiaMaxima(), tecnicas));
-		}
+	        for (Efecto efecto : c.getEfectos()) {
+	            estados.add(efecto.obtenerNombre());
+	        }
 
-		return fichas;
+	        fichas.add(new FichaCombatiente(c.getId(), c.getNombre(),
+	                c.getVidaActual(), c.getVidaMaxima(),
+	                c.getEnergiaActual(), c.getEnergiaMaxima(),
+	                tecnicas, estados));
+	    }
+
+	    return fichas;
 	}
 }

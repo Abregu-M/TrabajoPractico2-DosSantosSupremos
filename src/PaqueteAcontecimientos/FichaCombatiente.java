@@ -11,9 +11,10 @@ public class FichaCombatiente {
     private final int energiaActual;
     private final int energiaMaxima;
     private final List<FichaTecnica> tecnicas;
+    private final List<String> estados;
 	
     public FichaCombatiente(int id, String nombre, int vidaActual, int vidaMaxima, int energiaActual, int energiaMaxima,
-			List<FichaTecnica> tecnicas) {
+			List<FichaTecnica> tecnicas, List<String> estados) {
 		super();
 		this.id = id;
 		this.nombre = nombre;
@@ -22,6 +23,7 @@ public class FichaCombatiente {
 		this.energiaActual = energiaActual;
 		this.energiaMaxima = energiaMaxima;
 		this.tecnicas = new ArrayList<>(tecnicas);
+		this.estados = new ArrayList<>(estados);
 	}
 
 	public int getId() {
@@ -49,6 +51,10 @@ public class FichaCombatiente {
 	}
 
 	public List<FichaTecnica> getTecnicas() {
-		return tecnicas;
+	    return new ArrayList<>(tecnicas);
+	}
+	
+	public List<String> getEstados() {
+	    return new ArrayList<>(estados);
 	}
 }

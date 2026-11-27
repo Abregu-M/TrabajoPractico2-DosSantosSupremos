@@ -48,4 +48,12 @@ public class Escuela {
 			combatiente.equipar(e);
 		}
 	}
+	
+	public List<Tecnica> getTecnicasIniciales() {
+	    return new ArrayList<>(tecnicasIniciales);
+	}
+
+	public List<Equipamiento> getEquipoInicial() {
+	    return new ArrayList<>(equipoInicial);
+	}
 }

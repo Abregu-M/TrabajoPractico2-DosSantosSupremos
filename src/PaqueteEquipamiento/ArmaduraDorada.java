@@ -2,10 +2,9 @@ package PaqueteEquipamiento;
 
 import PaqueteCombatiente.Combatiente;
 
-// AGREGADO - PARTE 1. Hereda los efectos y las validaciones comunes.
 public class ArmaduraDorada extends Equipamiento {
 	public ArmaduraDorada() {
-		super("ArmaduraDorada", CategoriaEquipamiento.ARMADURA, 0, 3, 0, 0);
+		super("Armadura Dorada", CategoriaEquipamiento.ARMADURA, 0, 3, 0, 0);
 	}
 
 	@Override

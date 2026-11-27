@@ -8,13 +8,20 @@ import PaqueteCombatiente.Escuela;
 import PaquetePresentacion.HeraldoImperial;
 import PaqueteTorneo.Pareja;
 import PaqueteTorneo.Torneo;
+import PaqueteTecnica.Tecnica;
+import PaqueteEquipamiento.Equipamiento;
 
 public class EntradaTorneo {
 	private final Scanner scanner;
 	private final HeraldoImperial heraldo;
 	private final CreadorCombatientes creador;
 	private final Escuela[] escuelas;
-	private final String[] tipos = { "Cultivador de la Espada", "Monje del Cuerpo Celestial", "Hechicero del Vacio" };
+	private final String[] ventajas = {
+		    "[+ 5 Daño provocado]",
+		    "[- 3 Daño recibido]",
+		    "[- 2 Costo de técnicas]"
+		};
+	
 
 	public EntradaTorneo(Scanner scanner, HeraldoImperial heraldo, CreadorCombatientes creador, Escuela[] escuelas) {
 		this.scanner = scanner;
@@ -56,25 +63,53 @@ public class EntradaTorneo {
 		heraldo.anunciar("\n" + titulo);
 		String nombre;
 		do {
-			heraldo.anunciar("\nNombre del combatiente:");
+			heraldo.anunciar("\nNOMBRE DEL COMBATIENTE:");
 			nombre = leerLinea().trim();
 			if (nombre.isEmpty()) {
 				heraldo.anunciar("El nombre no puede estar vacio.");
 			}
 		} while (nombre.isEmpty());
 
-		heraldo.anunciar("\nTipo de combatiente:");
+		String[] tipos = creador.getTiposDisponibles();
+
+		heraldo.anunciar("\nTIPO DE COMBATIENTE:");
+
 		for (int i = 0; i < tipos.length; i++) {
-			heraldo.anunciar((i + 1) + ". " + tipos[i]);
+		    heraldo.anunciar(String.format(
+		        " %d. %s \n    %s\n",
+		        i + 1, tipos[i], ventajas[i]
+		    ));
 		}
+
 		int tipo = leerOpcion(tipos.length);
 
-		heraldo.anunciar("\nEscuela que lo prepara:");
+		heraldo.anunciar("\nESCUELA:");
+
 		for (int i = 0; i < escuelas.length; i++) {
-			heraldo.anunciar((i + 1) + ". " + escuelas[i].getNombre());
+		    Escuela escuela = escuelas[i];
+
+		    heraldo.anunciar(String.format(" %d.       - %-13s -", i + 1, escuela.getNombre()));
+
+		    heraldo.anunciar("   Técnicas:");
+
+		    for (Tecnica tecnica : escuela.getTecnicasIniciales()) {
+		        heraldo.anunciar("     - " + tecnica.getNombre());
+		        heraldo.anunciar("        [" + tecnica.getDescripcion() + "]\n");
+		    }
+
+		    heraldo.anunciar("   Equipamiento:");
+
+		    for (Equipamiento equipo : escuela.getEquipoInicial()) {
+		    	heraldo.anunciar(String.format("     - %-25s [%s]",
+		    	        equipo.getNombre(), equipo.getDescripcion()));
+		    }
+
+		    heraldo.anunciar("");
 		}
-		int escuela = leerOpcion(escuelas.length);
-		return creador.crear(tipos[tipo - 1], nombre, escuelas[escuela - 1]);
+
+		int opcionEscuela = leerOpcion(escuelas.length);
+		
+		return creador.crear(tipos[tipo - 1], nombre, escuelas[opcionEscuela - 1]);
 	}
 
 	private int leerOpcion(int maximo) {
@@ -123,7 +158,7 @@ public class EntradaTorneo {
 	}
 
 	private void cargarParejasMixtas(Torneo torneo, int cantidad) {
-		heraldo.anunciar("\n---------------- PAREJA 1 ----------------");
+		heraldo.anunciar("\n-------------------------- PAREJA 1 --------------------------");
 
 		Combatiente primero = cargarCombatiente("PRIMER INTEGRANTE");
 		Combatiente segundo = cargarCombatiente("SEGUNDO INTEGRANTE");

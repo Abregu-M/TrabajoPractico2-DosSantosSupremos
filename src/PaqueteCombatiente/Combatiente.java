@@ -80,6 +80,10 @@ public abstract class Combatiente {
 		return getEnergiaMaxima();
 	}
 	
+	public List<Efecto> getEfectos() {
+	    return new ArrayList<>(efectos);
+	}
+	
 	public boolean isVenenoFinalizado() {
 	    return venenoFinalizado;
 	}

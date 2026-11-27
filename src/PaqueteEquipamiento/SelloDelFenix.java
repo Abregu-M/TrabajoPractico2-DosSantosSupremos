@@ -4,7 +4,7 @@ import PaqueteCombatiente.Combatiente;
 
 public class SelloDelFenix extends Equipamiento {
 	public SelloDelFenix() {
-		super("SelloDelFenix", CategoriaEquipamiento.SELLO, 0, 0, 30, 0);
+		super("Sello Del Fenix", CategoriaEquipamiento.SELLO, 0, 0, 30, 0);
 	}
 
 	@Override

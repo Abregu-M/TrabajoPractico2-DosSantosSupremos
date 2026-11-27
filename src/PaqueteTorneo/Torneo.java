@@ -124,6 +124,6 @@ public class Torneo {
 		}
 		campeona = enOrden.get(0);
 		notificar(new Acontecimiento(TipoAcontecimiento.PROCLAMACION, rondas.size(), 0,
-				campeona.getNombre() + " son los DOS SANTOS SUPREMOS"));
+				campeona.getNombre() + " SON LOS DOS SANTOS SUPREMOS"));
 	}
 }

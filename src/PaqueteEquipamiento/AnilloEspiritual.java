@@ -5,7 +5,7 @@ import PaqueteCombatiente.Combatiente;
 //  Hereda los efectos y las validaciones comunes.
 public class AnilloEspiritual extends Equipamiento {
 	public AnilloEspiritual() {
-		super("AnilloEspiritual", CategoriaEquipamiento.ANILLO, 0, 0, 0, 20);
+		super("Anillo Espiritual", CategoriaEquipamiento.ANILLO, 0, 0, 0, 20);
 	}
 
 	@Override

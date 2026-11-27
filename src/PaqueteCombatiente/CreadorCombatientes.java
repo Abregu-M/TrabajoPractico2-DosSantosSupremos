@@ -22,4 +22,12 @@ public class CreadorCombatientes {
 		proximoId++;
 		return combatiente;
 	}
+	
+	public String[] getTiposDisponibles() {
+	    return new String[] {
+	        "Cultivador de la Espada",
+	        "Monje del Cuerpo Celestial",
+	        "Hechicero del Vacio"
+	    };
+	}
 }

@@ -28,4 +28,9 @@ public class Determinacion implements Efecto {
 	public boolean haFinalizado() {
 	    return false;
 	}
+	
+	@Override
+	public String obtenerNombre() {
+	    return "Determinado";
+	}
 }

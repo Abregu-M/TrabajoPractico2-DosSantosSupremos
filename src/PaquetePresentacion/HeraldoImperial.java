@@ -33,12 +33,11 @@ public class HeraldoImperial implements Observador {
 	public void mostrarInscripciones(List<Pareja> parejas) {
 		anunciar("\n================= EL TORNEO DE LOS INMORTALES ==================");
 		anunciar("============ La eleccion de los Dos Santos Supremos ============");
-		anunciar("\nPAREJAS INSCRIPTAS: " + parejas.size());
 
 		for (int i = 0; i < parejas.size(); i++) {
 			Pareja pareja = parejas.get(i);
 
-			anunciar(String.format("\n  %d. %s", i + 1, pareja.getNombre()));
+			anunciar(String.format("\n  Pareja %d", pareja.getId()));
 
 			for (Combatiente combatiente : pareja.getIntegrantes()) {
 				String equipamientos = combatiente.getEquipamientos().isEmpty() ? "Sin equipamiento"
@@ -61,53 +60,60 @@ public class HeraldoImperial implements Observador {
 			anunciar("\n  " + e.obtenerDatos());
 			break;
 		case INICIO_ASALTO:
-			anunciar(String.format("\n-------------------------- ASALTO %s", e.obtenerDatos()) + " ---------------------------");
+			anunciar(String.format("\n-------------------------- ASALTO %s", e.obtenerDatos())
+					+ " ---------------------------");
 			break;
 
 		case ESTADO_COMBATIENTE:
-			anunciar("  ESTADO DE LOS COMBATIENTES");
-			anunciar("---------------------------------------------------------------");
 
-			for (FichaCombatiente ficha : e.getFichasCombatientes()) {
+		    anunciar("                 - ESTADO DE LOS COMBATIENTES -");
 
-				anunciar(String.format("\n  %s (ID: %d)", ficha.getNombre(), ficha.getId()));
+		    for (FichaCombatiente ficha : e.getFichasCombatientes()) {
 
-				anunciar(String.format("  Vida: %d/%d | Energía: %d/%d", ficha.getVidaActual(), ficha.getVidaMaxima(),
-						ficha.getEnergiaActual(), ficha.getEnergiaMaxima()));
+		        String nombre = ficha.getNombre();
 
-				if (ficha.getVidaActual() <= 0) {
-					anunciar("  [FUERA DE COMBATE]");
-				} else {
-					anunciar("  Técnicas:");
+		        for (String estado : ficha.getEstados()) {
+		            nombre += " <" + estado + ">";
+		        }
 
-					for (FichaTecnica tecnica : ficha.getTecnicas()) {
-						anunciar(String.format("    - %-30s | Usos restantes: %d", tecnica.getNombre(),
-								tecnica.getUsosRestantes()));
-					}
-				}
+		        anunciar("\n  " + nombre);
+
+		        anunciar(String.format("  ID: %d | Vida: %d/%d | Energía: %d/%d",
+		                ficha.getId(), ficha.getVidaActual(), ficha.getVidaMaxima(),
+		                ficha.getEnergiaActual(), ficha.getEnergiaMaxima()));
+
+		        if (ficha.getVidaActual() <= 0) {
+		            anunciar("  [FUERA DE COMBATE]");
+		        } else {
+		            anunciar("  Técnicas:");
+
+		            for (FichaTecnica tecnica : ficha.getTecnicas()) {
+		                anunciar(String.format("    - %-30s | Usos restantes: %d",
+		                        tecnica.getNombre(), tecnica.getUsosRestantes()));
+		            }
+		        }
+		    }
+
+		    anunciar("---------------------------------------------------------------");
+		    break;
+		case ACCION_REALIZADA:
+			if (ultimoAcontecimiento != null) {
+				anunciar("");
 			}
 
-			anunciar("---------------------------------------------------------------");
+			anunciar(String.format("  ▶ %s", e.getAtacante().toUpperCase()));
+			anunciar(String.format("    %s → %s", e.getAccion(), e.getObjetivo()));
+
+			int diferencia = e.getVidaAntes() - e.getVidaDespues();
+
+			if (diferencia >= 0) {
+				anunciar(String.format("    Daño: %d (%d -> %d)", diferencia, e.getVidaAntes(), e.getVidaDespues()));
+			} else {
+				anunciar(String.format("    Curación: %d (%d -> %d)", Math.abs(diferencia), e.getVidaAntes(),
+						e.getVidaDespues()));
+			}
+
 			break;
-		case ACCION_REALIZADA:
-		    if (ultimoAcontecimiento != null) {
-		        anunciar("");
-		    }
-
-		    anunciar(String.format("  ▶ %s", e.getAtacante().toUpperCase()));
-		    anunciar(String.format("    %s → %s", e.getAccion(), e.getObjetivo()));
-
-		    int diferencia = e.getVidaAntes() - e.getVidaDespues();
-
-		    if (diferencia >= 0) {
-		        anunciar(String.format("    Daño: %d (%d -> %d)",
-		                diferencia, e.getVidaAntes(), e.getVidaDespues()));
-		    } else {
-		        anunciar(String.format("    Curación: %d (%d -> %d)",
-		                Math.abs(diferencia), e.getVidaAntes(), e.getVidaDespues()));
-		    }
-
-		    break;
 		case ELIMINACION:
 			anunciarEvento("ELIMINADA", e.obtenerDatos());
 			break;
@@ -119,7 +125,7 @@ public class HeraldoImperial implements Observador {
 			break;
 		case PROCLAMACION:
 			anunciar("\n===============================================================");
-			anunciar("    EL TORNEO DE LOS INMORTALES YA TIENE A SUS DOS GANADORES");
+			anunciar("      EL TORNEO DE LOS INMORTALES YA TIENE A SUS GANADORES");
 			anunciar("       " + e.obtenerDatos());
 			anunciar("===============================================================");
 			break;
@@ -133,8 +139,8 @@ public class HeraldoImperial implements Observador {
 			anunciarEvento("VENENO", e.obtenerDatos());
 			break;
 		case VENENO_FINALIZADO:
-		    anunciarEvento("VENENO", e.obtenerDatos());
-		    break;
+			anunciarEvento("VENENO", e.obtenerDatos());
+			break;
 		default:
 			break;
 		}

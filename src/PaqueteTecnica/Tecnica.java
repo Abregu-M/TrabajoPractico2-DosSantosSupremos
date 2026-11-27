@@ -3,20 +3,16 @@ package PaqueteTecnica;
 import PaqueteCombatiente.Combatiente;
 
 public abstract class Tecnica {
+	private final String nombre;
+	private final int costoEnergia;
+	
 	public boolean esRecuperacion() {
 		return false;
 	}
 
 	public boolean esDefensiva() {
 		return false;
-	}
-
-	public String getNombreVisible() {
-		return nombre.replaceAll("([a-z])([A-Z])", "$1 $2");
-	}
-
-	private final String nombre;
-	private final int costoEnergia;
+	}	
 
 	protected Tecnica(String nombre, int costoEnergia) {
 		if (nombre == null || nombre.trim().isEmpty() || costoEnergia < 0) {
@@ -44,4 +40,6 @@ public abstract class Tecnica {
 			throw new IllegalArgumentException("Objetivo invalido para la tecnica.");
 		}
 	}
+	
+	public abstract String getDescripcion();
 }

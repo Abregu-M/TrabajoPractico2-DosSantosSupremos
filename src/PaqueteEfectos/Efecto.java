@@ -12,4 +12,8 @@ public interface Efecto {
 	default String obtenerDescripcion() {
 		return null;
 	}
+	
+	default String obtenerNombre() {
+	    return "Efecto";
+	}
 }

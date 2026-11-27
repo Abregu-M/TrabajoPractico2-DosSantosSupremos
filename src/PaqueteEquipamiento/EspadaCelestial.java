@@ -2,10 +2,9 @@ package PaqueteEquipamiento;
 
 import PaqueteCombatiente.Combatiente;
 
-// AGREGADO - PARTE 1. Hereda los efectos y las validaciones comunes.
 public class EspadaCelestial extends Equipamiento {
 	public EspadaCelestial() {
-		super("EspadaCelestial", CategoriaEquipamiento.ARMA, 5, 0, 0, 0);
+		super("Espada Celestial", CategoriaEquipamiento.ARMA, 5, 0, 0, 0);
 	}
 
 	@Override

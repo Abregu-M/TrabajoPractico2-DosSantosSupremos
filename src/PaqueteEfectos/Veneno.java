@@ -62,4 +62,9 @@ public class Veneno implements Efecto {
 	        duracionInicial
 	    );
 	}
+	
+	@Override
+	public String obtenerNombre() {
+	    return "Envenenado";
+	}
 }

@@ -54,4 +54,28 @@ public abstract class Equipamiento {
 	public abstract void aplicarEfecto(Combatiente combatiente);
 
 	public abstract void removerEfecto(Combatiente combatiente);
+	
+	public String getDescripcion() {
+	    StringBuilder descripcion = new StringBuilder();
+
+	    if (modificadorDanioProvocado > 0)
+	        descripcion.append("+").append(modificadorDanioProvocado).append(" daño provocado");
+
+	    if (modificadorDanioRecibido > 0) {
+	        if (descripcion.length() > 0) descripcion.append(", ");
+	        descripcion.append("-").append(modificadorDanioRecibido).append(" daño recibido");
+	    }
+
+	    if (modificadorVidaMaxima > 0) {
+	        if (descripcion.length() > 0) descripcion.append(", ");
+	        descripcion.append("+").append(modificadorVidaMaxima).append(" vida máxima");
+	    }
+
+	    if (modificadorEnergiaMaxima > 0) {
+	        if (descripcion.length() > 0) descripcion.append(", ");
+	        descripcion.append("+").append(modificadorEnergiaMaxima).append(" energía máxima");
+	    }
+
+	    return descripcion.toString();
+	}
 }
